@@ -14,8 +14,25 @@ hub.light.on(Color.GREEN)
 motor_l = Motor(Port.F, Direction.COUNTERCLOCKWISE)
 motor_r = Motor(Port.B, Direction.CLOCKWISE)
 
-robot = DriveBase(motor_l, motor_r, 60, 156)
+robot = DriveBase(motor_l, motor_r, 60, 151) # under-turn: increase; over-turns: decrease;
+robot.settings(1000, 700, 600, 400)
 robot.use_gyro(True)
 
+print(f"Battery:", hub.battery.voltage(), "mV")
+print(f"Starting angle:", hub.imu.heading())
+
 ### --- Program --- ###
-robot.straight(5000)
+# Wait for middle button
+while Button.RIGHT not in hub.buttons.pressed():
+    pass
+
+hub.speaker.beep()
+
+robot.straight(150)
+robot.turn(90)
+robot.straight(350)
+hub.speaker.beep()
+robot.straight(-350)
+robot.turn(-90)
+robot.straight(1500)
+hub.speaker.beep()
