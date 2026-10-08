@@ -13,25 +13,26 @@ hub.light.on(Color.GREEN)
 # Motors & Sensors
 motor_l = Motor(Port.F, Direction.COUNTERCLOCKWISE)
 motor_r = Motor(Port.B, Direction.CLOCKWISE)
+grabber = Motor(Port.D, positive_direction=Direction.CLOCKWISE)
 color_sensor = ColorSensor(Port.E)
-ultra_sensor = UltrasonicSensor(Port.C)
+ultra_sensor = UltrasonicSensor(Port.A)
 gyro = hub.imu
 gyro.reset_heading(0)
 
 robot = DriveBase(motor_l, motor_r, 60, 151) # under-turn: increase; over-turns: decrease;
-robot.settings(1000, 700, 600, 400)
+robot.settings(800, 400, 600, 400)
 robot.use_gyro(True)
 
 print("--- Initalising --- ")
 print(f"Battery:", hub.battery.voltage(), "mV")
 print(f"Starting angle:", hub.imu.heading())
 print(f"Color Reflection:", color_sensor.reflection())
-print(f"Ultra Distance:", ultra_sensor.distance(), "mm")
+print(f"Ultra Distance:", ultra_sensor.distance())
 print("------------------------------")
 
 # --- Functions --- #
 
-def LineFollower(distance, speed = 200 , kp = 1 , debug=False):
+def LineFollowerDistance(distance, speed = 200 , kp = 1 , debug=False):
 
     motor_r.stop()
     motor_l.stop()
@@ -57,7 +58,7 @@ def LineFollower(distance, speed = 200 , kp = 1 , debug=False):
                 print(f"Reflection:", color_sensor_ref, "Direction:", direction)
 
 
-def LineFollowerGyro(distance, speed = 200 , kp = 1 , debug=False):
+def LineFollowerGyroDistance(distance, speed = 200 , kp = 1 , debug=False):
     motor_r.stop()
     motor_l.stop()
     color_sensor_ref = color_sensor.reflection()
@@ -72,19 +73,23 @@ def LineFollowerGyro(distance, speed = 200 , kp = 1 , debug=False):
             return
 
         else:
-            if gyro.heading() < -10:
+            if gyro.heading() < -8:
                 error = color_sensor_ref - 40
-                direction = error * kp
 
                 if direction < -10:
                     direction = 30
+                else:
+                    direction = error * kp
 
-            elif gyro.heading() > 10:
+
+            elif gyro.heading() > 8:
                 error = color_sensor_ref - 40
-                direction = error * kp
 
                 if direction > 10:
                     direction = -30
+                else:
+                    direction = error * kp
+
 
             else:
                 error = color_sensor_ref - 40
@@ -105,4 +110,28 @@ while Button.LEFT not in hub.buttons.pressed():
 
 hub.speaker.beep()
 
-LineFollowerGyro(distance=450, speed=100, kp=-1, debug=False)
+robot.straight(50)
+while color_sensor.reflection() <= 20:
+    robot.drive(150, 0)
+
+robot.stop()
+robot.straight(70)
+grabber.run_angle(500, 200, Stop.COAST)
+
+robot.straight(-425)
+robot.turn(-90)
+
+robot.straight(1550)
+robot.turn(90)
+robot.straight(200)
+grabber.run_angle(-500, 200)
+
+robot.straight(-100)
+robot.turn(30)
+robot.straight(150)
+grabber.run_angle(500, 200, Stop.COAST)
+
+robot.straight(-125)
+robot.turn(165)
+robot.straight(325)
+grabber.run_angle(-500, 200)
