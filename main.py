@@ -14,7 +14,7 @@ hub.light.on(Color.GREEN)
 motor_l = Motor(Port.F, Direction.COUNTERCLOCKWISE)
 motor_r = Motor(Port.B, Direction.CLOCKWISE)
 color_sensor = ColorSensor(Port.E)
-ultra_sensor = UltrasonicSensor(Port.C)
+ultra_sensor = None
 gyro = hub.imu
 gyro.reset_heading(0)
 
@@ -26,7 +26,6 @@ print("--- Initalising --- ")
 print(f"Battery:", hub.battery.voltage(), "mV")
 print(f"Starting angle:", hub.imu.heading())
 print(f"Color Reflection:", color_sensor.reflection())
-print(f"Ultra Distance:", ultra_sensor.distance(), "mm")
 print("------------------------------")
 
 # --- Functions --- #
@@ -40,7 +39,7 @@ def LineFollower(distance, speed = 200 , kp = 1 , debug=False):
 
     while True:
         color_sensor_ref = color_sensor.reflection()
-        wall_distance = ultra_sensor.distance()
+        #wallstance = ultra_sensor.distance()
 
         if wall_distance <= distance:
             print(wall_distance, "mm")
@@ -105,4 +104,4 @@ while Button.LEFT not in hub.buttons.pressed():
 
 hub.speaker.beep()
 
-LineFollowerGyro(distance=450, speed=100, kp=-1, debug=False)
+LineFollower(distance=100, speed=200, kp=1, debug=True)
